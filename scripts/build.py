@@ -18,6 +18,7 @@
 
 import argparse
 import datetime as dt
+import hashlib
 import html
 import json
 import os
@@ -304,6 +305,15 @@ def ad_block(kind: str, cfg=CONFIG) -> str:
     return "\n<!-- 광고 자리: scripts/build.py 의 ADSENSE_CLIENT / AD_SLOT_%s 를 채우면 표시됩니다 -->\n" % kind.upper()
 
 
+def asset_version(name: str) -> str:
+    """assets/ 파일 내용 해시 — 캐시 무효화용 ?v= 값."""
+    p = ROOT / "assets" / name
+    try:
+        return hashlib.sha1(p.read_bytes()).hexdigest()[:8]
+    except OSError:
+        return "1"
+
+
 def head_html(title: str, description: str, canonical: str, cfg=CONFIG, extra: str = "") -> str:
     client = cfg["adsense_client"].strip()
     adsense_meta = f'<meta name="google-adsense-account" content="{esc(client)}">' if client else ""
@@ -329,7 +339,7 @@ def head_html(title: str, description: str, canonical: str, cfg=CONFIG, extra: s
 <meta name="twitter:card" content="summary">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="alternate" type="application/rss+xml" title="{esc(cfg['site_title'])}" href="/feed.xml">
-<link rel="stylesheet" href="/assets/style.css">
+<link rel="stylesheet" href="/assets/style.css?v={esc(asset_version('style.css'))}">
 {adsense_meta}
 {client_script}
 {extra}</head>
@@ -380,7 +390,7 @@ def footer_html(cfg=CONFIG) -> str:
     <p class="copy">© {year} {esc(cfg['author'])}. 이 블로그의 글은 정보 제공을 목적으로 하며 투자 권유가 아닙니다.</p>
   </div>
 </footer>
-<script src="/assets/app.js" defer></script>
+<script src="/assets/app.js?v={esc(asset_version('app.js'))}" defer></script>
 </body>
 </html>
 """
