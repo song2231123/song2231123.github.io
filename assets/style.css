@@ -360,3 +360,5 @@ a:hover { text-decoration: underline; text-underline-offset: 3px; }
   .site-head, .site-foot, .post-nav, .ad, .filters, .back { display: none; }
   body { background: #fff; color: #000; }
 }
+
+/* v1.1 — 2026-12-15: 카드 그리드 auto-fit, 체크리스트, 모바일 헤더 */
