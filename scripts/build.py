@@ -256,9 +256,16 @@ def md_to_html(md: str) -> str:
             items = []
             while i < n and re.match(r"^([-*]|\d+\.)\s+", lines[i].strip()):
                 item = re.sub(r"^([-*]|\d+\.)\s+", "", lines[i].strip())
-                items.append(f"<li>{inline(item)}</li>")
+                m_task = re.match(r"^\[([ xX])\]\s*(.*)$", item)
+                if m_task:
+                    done = " done" if m_task.group(1).lower() == "x" else ""
+                    items.append(f'<li class="task{done}"><span class="box" aria-hidden="true"></span>'
+                                 f'<span>{inline(m_task.group(2))}</span></li>')
+                else:
+                    items.append(f"<li>{inline(item)}</li>")
                 i += 1
-            out.append(f"<{tag}>" + "".join(items) + f"</{tag}>")
+            cls = ' class="tasks"' if any("class=\"task" in it for it in items) else ""
+            out.append(f"<{tag}{cls}>" + "".join(items) + f"</{tag}>")
             continue
 
         # 빈 줄

@@ -211,6 +211,13 @@ a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .prose a { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
 .prose ul, .prose ol { margin: 0 0 1.2em; padding-left: 1.25em; }
 .prose li { margin: .38em 0; }
+.prose ul.tasks { list-style: none; padding-left: 0; }
+.prose li.task { display: flex; gap: 10px; align-items: flex-start; margin: .5em 0; }
+.prose li.task .box {
+  flex: 0 0 16px; width: 16px; height: 16px; margin-top: .34em;
+  border: 1.5px solid var(--muted); border-radius: 4px; background: var(--surface);
+}
+.prose li.task.done .box { background: var(--accent); border-color: var(--accent); }
 .prose li::marker { color: var(--muted); }
 .prose hr { border: 0; border-top: 1px solid var(--line); margin: 2.4em 0; }
 .prose blockquote {
