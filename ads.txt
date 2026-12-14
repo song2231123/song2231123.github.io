@@ -1,0 +1,3 @@
+# Google AdSense — 승인 후 아래 주석을 풀고 게시자 ID 를 넣으세요.
+# (ads.txt 는 주석만으로는 인증되지 않습니다. 승인 전에는 비워 두어도 무방합니다.)
+# google.com, pub-0000000000000000, DIRECT, f08c47fec0942fa0

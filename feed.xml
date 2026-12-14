@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>송의 인사이트 &amp; 리뷰 노트</title>
+    <link>https://song2231123.github.io/</link>
+    <description>코인 시장 흐름을 숫자로 정리하고, 생활 속 상품을 조건별로 비교하는 블로그입니다.</description>
+    <language>ko</language>
+    <lastBuildDate>Tue, 15 Dec 2026 02:54:20 +0900</lastBuildDate>
+    <atom:link href="https://song2231123.github.io/feed.xml" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>2026년 12월 15일 코인 시장 정리 — 비트코인·이더리움·지캐시를 숫자로 보기</title>
+      <link>https://song2231123.github.io/posts/2026-12-15-coin-market.html</link>
+      <guid isPermaLink="true">https://song2231123.github.io/posts/2026-12-15-coin-market.html</guid>
+      <pubDate>Tue, 15 Dec 2026 09:00:00 +0900</pubDate>
+      <category>코인 인사이트</category>
+      <description>비트코인 6,301만 원, 이더리움 194만 원, 지캐시 686달러. 305개 종목 중 212개가 내린 날, 세 코인의 가격·등락률·추세 지표를 기준 시각과 함께 정리했습니다.</description>
+    </item>
+    <item>
+      <title>겨울 차량용 양털 핸들커버·목쿠션 고르는 법 — 12월 가격대와 확인 항목</title>
+      <link>https://song2231123.github.io/posts/2026-12-15-winter-car-items.html</link>
+      <guid isPermaLink="true">https://song2231123.github.io/posts/2026-12-15-winter-car-items.html</guid>
+      <pubDate>Tue, 15 Dec 2026 09:00:00 +0900</pubDate>
+      <category>상품 리뷰</category>
+      <description>겨울철 차량용 양털 핸들커버와 메모리폼 목쿠션, 무엇을 확인하고 사야 할까요. 2026년 12월 14일 쿠팡에 실제로 걸린 가격대와 규격·반품 조건까지 정리했습니다.</description>
+    </item>
+  </channel>
+</rss>

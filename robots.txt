@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://song2231123.github.io/sitemap.xml
