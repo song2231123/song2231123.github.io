@@ -340,7 +340,7 @@ def header_html(cfg=CONFIG, current: str = "") -> str:
     return f"""<header class="site-head">
   <div class="wrap head-inner">
     <a class="brand" href="/">
-      <span class="brand-mark" aria-hidden="true">ㅅ</span>
+      <span class="brand-mark" aria-hidden="true">송</span>
       <span class="brand-text">
         <strong>{esc(cfg['site_title'])}</strong>
         <small>{esc(cfg['site_tagline'])}</small>
