@@ -229,8 +229,7 @@ def md_to_html(md: str) -> str:
         # 제목
         m = re.match(r"^(#{1,4})\s+(.*)$", s)
         if m:
-            lvl = len(m.group(1)) + 1  # 본문 최상위는 h2
-            lvl = min(lvl, 6)
+            lvl = min(max(len(m.group(1)), 2), 6)  # 본문 제목은 h2 부터(글 제목이 h1)
             out.append(f"<h{lvl}>{inline(m.group(2).strip())}</h{lvl}>")
             i += 1
             continue

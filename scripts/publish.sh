@@ -57,13 +57,14 @@ EOF
   exit 1
 fi
 
-say "[5/6] GitHub Pages 활성화"
-if gh api "repos/${OWNER}/${REPO}/pages" >/dev/null 2>&1; then
-  gh api -X PUT "repos/${OWNER}/${REPO}/pages" \
-    -f "source[branch]=${BRANCH}" -f "source[path]=/" >/dev/null && echo "· 설정 갱신"
+say "[5/6] GitHub Pages 확인"
+# 이 저장소(<user>.github.io)는 첫 푸시 때 Pages 가 자동으로 켜집니다.
+# Pages 설정 API 는 앱 권한(pages:write)이 필요해 403 이 날 수 있으니, 확인만 하고 넘어갑니다.
+pages_json=$(gh api "repos/${OWNER}/${REPO}/pages" 2>/dev/null || true)
+if [ -n "${pages_json}" ]; then
+  echo "· 설정: $(printf '%s' "${pages_json}" | python3 -c 'import json,sys; d=json.load(sys.stdin); print(d.get("source",{}).get("branch"),d.get("source",{}).get("path"),"status="+str(d.get("status")),"https="+str(d.get("https_enforced")))' 2>/dev/null)"
 else
-  gh api -X POST "repos/${OWNER}/${REPO}/pages" \
-    -f "source[branch]=${BRANCH}" -f "source[path]=/" >/dev/null && echo "· 새로 활성화"
+  echo "· Pages 설정을 읽지 못했습니다(앱 권한). 푸시 시 자동 게시되므로 아래 URL 확인으로 판단합니다."
 fi
 echo "· URL: ${URL}"
 
