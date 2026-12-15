@@ -12,8 +12,11 @@
 
 수익화 설정
 ----------
-아래 CONFIG 의 ADSENSE_CLIENT / AD_SLOT_* 에 값을 넣으면 광고 코드가 자동으로 들어갑니다.
-비워 두면 광고 관련 마크업은 전혀 출력되지 않습니다(빈 자리도 남기지 않음).
+scripts/monetize.json 한 파일에 값만 넣으면 광고·제휴 코드가 자동으로 들어갑니다.
+  · adsense_client + ad_slot_*  → 애드센스 스크립트·광고 유닛(글 위·글 아래·목록 위)
+  · coupang_partners_id         → 푸터의 쿠팡 파트너스 표준 고지
+  · affiliate_links             → [문구](aff:이름) 짧은 링크
+값을 비워 두면 광고 관련 마크업은 전혀 출력되지 않습니다(빈 자리도 남기지 않음).
 """
 
 import argparse
@@ -40,21 +43,74 @@ CONFIG = {
     "author": "송",
     "lang": "ko",
     # ── 수익화: Google AdSense ───────────────────────────────────────────────
+    # 실제 값은 scripts/monetize.json 에서 넣습니다(빌드할 때 아래 값에 덮어씀).
     # 1) AdSense 승인 후 "ca-pub-0000000000000000" 형태의 게시자 ID를 넣습니다.
     # 2) 광고 단위를 만들고 각 자리의 data-ad-slot 숫자를 넣습니다(비우면 그 자리는 표시 안 됨).
     "adsense_client": "",          # 예: "ca-pub-1234567890123456"
-    "ad_slot_article": "",         # 예: "1234567890"  (글 본문 중간)
-    "ad_slot_index": "",           # 예: "0987654321"  (홈 목록 위)
+    "ad_slot_article_top": "",     # 예: "1234567890"  (글 본문 위)
+    "ad_slot_article_bottom": "",  # 예: "2345678901"  (글 본문 아래)
+    "ad_slot_index": "",           # 예: "0987654321"  (홈 글 목록 위)
     "show_ad_placeholders": False, # True 면 승인 전에도 광고 자리(회색 박스)를 보여 줍니다
     # ── 수익화: 제휴(어필리에이트) 고지 ──────────────────────────────────────
+    "ads_notice": (
+        "이 블로그는 Google AdSense 광고를 게재할 수 있습니다. 광고는 글 내용과 무관하게 "
+        "자동으로 선택되며, 광고 수익은 블로그 운영에 사용됩니다."
+    ),
     "affiliate_notice": (
         "이 블로그에는 제휴 마케팅 링크가 포함될 수 있습니다. 링크를 통해 구매하시면 "
         "블로그 운영자가 일정액의 수수료를 받을 수 있으며, 구매 가격은 달라지지 않습니다."
     ),
     "affiliate_notice_url": "/about.html#affiliate",
+    "coupang_partners_id": "",     # 쿠팡 파트너스 아이디(AF...) — 넣으면 푸터에 표준 고지가 붙습니다
+    "affiliate_links": {},          # {"핸들커버": "https://link.coupang.com/a/abcdEF"}
     # ── 외부 링크 ───────────────────────────────────────────────────────────
     "github_url": "https://github.com/song2231123",
 }
+
+# ── 수익화 설정 파일 ──────────────────────────────────────────────────────────
+# scripts/monetize.json 만 고치면 됩니다. 없거나 형식이 깨져 있으면 기본값(광고 없음)으로 빌드합니다.
+MONETIZE_FILE = ROOT / "scripts" / "monetize.json"
+MONETIZE_TEXT_KEYS = (
+    "adsense_client",
+    "ad_slot_article_top",
+    "ad_slot_article_bottom",
+    "ad_slot_index",
+    "coupang_partners_id",
+)
+
+
+# 쿠팡 파트너스가 요구하는 표준 고지 문구(문구는 그대로 두세요)
+COUPANG_NOTICE = (
+    "이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다."
+)
+
+
+def load_monetize(cfg=None):
+    """scripts/monetize.json 의 값을 CONFIG 에 덮어쓴다(값이 비면 기본값 유지)."""
+    cfg = CONFIG if cfg is None else cfg
+    if not MONETIZE_FILE.exists():
+        return cfg
+    try:
+        data = json.loads(MONETIZE_FILE.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as e:
+        print(f"! scripts/monetize.json 을 읽지 못했습니다({e}) — 광고 없이 빌드합니다.", file=sys.stderr)
+        return cfg
+    if not isinstance(data, dict):
+        print("! scripts/monetize.json 이 JSON 객체가 아닙니다 — 광고 없이 빌드합니다.", file=sys.stderr)
+        return cfg
+    for key in MONETIZE_TEXT_KEYS:
+        if key in data and data[key] is not None:
+            cfg[key] = str(data[key]).strip()
+    links = data.get("affiliate_links")
+    if isinstance(links, dict):
+        cfg["affiliate_links"] = {
+            str(k).strip(): str(v).strip() for k, v in links.items() if str(v).strip()
+        }
+    return cfg
+
+
+load_monetize()
+
 
 # 카테고리: slug -> (표시 이름, 영문 라벨)
 CATEGORIES = {
@@ -149,8 +205,48 @@ BOLD = re.compile(r"\*\*([^*]+)\*\*")
 ITALIC = re.compile(r"(?<![\*\w])\*([^*\n]+)\*(?!\*)")
 LINK = re.compile(r"\[([^\]]+)\]\(([^)\s]+)\)")
 
+# 제휴 링크로 보는 도메인 — 검색엔진 가이드에 맞춰 rel="sponsored nofollow" 를 붙입니다.
+AFFILIATE_HOSTS = (
+    "coupang.com", "coupa.ng",
+    "smartstore.naver.com", "brand.naver.com", "shopping.naver.com",
+)
+UNRESOLVED_AFFILIATE = set()  # 빌드 끝에 경고로 알립니다
 
-def inline(text: str) -> str:
+
+def _host(url: str) -> str:
+    m = re.match(r"^https?://([^/?#]+)", url, re.I)
+    h = (m.group(1) if m else "").lower()
+    return h[4:] if h.startswith("www.") else h
+
+
+def is_affiliate_url(url: str) -> bool:
+    h = _host(url)
+    return any(h == d or h.endswith("." + d) for d in AFFILIATE_HOSTS)
+
+
+def link_html(label_html: str, url: str, cfg=CONFIG) -> str:
+    """내부 링크는 그대로, 외부·제휴 링크는 rel 표시.
+
+    [문구](aff:이름) 은 scripts/monetize.json 의 affiliate_links 에서 주소를 찾습니다.
+    등록되지 않은 이름이면 링크를 만들지 않고 문구만 남깁니다(깨진 링크 방지).
+    """
+    if url.startswith("aff:"):
+        key = url[4:].strip()
+        url = (cfg.get("affiliate_links") or {}).get(key, "").strip()
+        if not url:
+            UNRESOLVED_AFFILIATE.add(key or "(이름 없음)")
+            return f'<span class="aff-pending">{label_html}</span>'
+    external = bool(re.match(r"^https?://", url, re.I))
+    rel = []
+    if is_affiliate_url(url):
+        rel += ["sponsored", "nofollow"]
+    if external:
+        rel.append("noopener")
+    attrs = f' rel="{" ".join(rel)}"' if rel else ""
+    return f'<a href="{esc(url)}"{attrs}>{label_html}</a>'
+
+
+def inline(text: str, cfg=CONFIG) -> str:
     codes = []
 
     def keep_code(m):
@@ -161,7 +257,7 @@ def inline(text: str) -> str:
     text = esc(text)
     text = BOLD.sub(r"<strong>\1</strong>", text)
     text = ITALIC.sub(r"<em>\1</em>", text)
-    text = LINK.sub(lambda m: f'<a href="{m.group(2)}">{m.group(1)}</a>', text)
+    text = LINK.sub(lambda m: link_html(m.group(1), m.group(2), cfg), text)
     text = re.sub(r"\x00(\d+)\x00", lambda m: "<code>" + esc(codes[int(m.group(1))]) + "</code>", text)
     return text
 
@@ -302,7 +398,7 @@ def ad_block(kind: str, cfg=CONFIG) -> str:
         )
     if cfg.get("show_ad_placeholders"):
         return '\n<aside class="ad ad-placeholder" aria-label="광고 자리">광고 영역</aside>\n'
-    return "\n<!-- 광고 자리: scripts/build.py 의 ADSENSE_CLIENT / AD_SLOT_%s 를 채우면 표시됩니다 -->\n" % kind.upper()
+    return "\n<!-- 광고 자리: scripts/monetize.json 의 adsense_client / ad_slot_%s 를 채우면 표시됩니다 -->\n" % kind
 
 
 def asset_version(name: str) -> str:
@@ -372,6 +468,10 @@ def header_html(cfg=CONFIG, current: str = "") -> str:
 
 def footer_html(cfg=CONFIG) -> str:
     year = dt.date.today().year
+    coupang = ""
+    if (cfg.get("coupang_partners_id") or "").strip():
+        coupang = ('<p class="affiliate-note coupang-note"><strong>쿠팡 파트너스 고지</strong> — '
+                   + esc(COUPANG_NOTICE) + "</p>\n    ")
     return f"""<footer class="site-foot">
   <div class="wrap foot-inner">
     <div class="foot-main">
@@ -386,8 +486,9 @@ def footer_html(cfg=CONFIG) -> str:
     </div>
   </div>
   <div class="wrap foot-sub">
+    <p class="affiliate-note ad-note"><strong>광고 고지</strong> — {esc(cfg['ads_notice'])}</p>
     <p class="affiliate-note"><strong>제휴 고지</strong> — {esc(cfg['affiliate_notice'])}</p>
-    <p class="copy">© {year} {esc(cfg['author'])}. 이 블로그의 글은 정보 제공을 목적으로 하며 투자 권유가 아닙니다.</p>
+    {coupang}<p class="copy">© {year} {esc(cfg['author'])}. 이 블로그의 글은 정보 제공을 목적으로 하며 투자 권유가 아닙니다.</p>
   </div>
 </footer>
 <script src="/assets/app.js?v={esc(asset_version('app.js'))}" defer></script>
@@ -516,6 +617,11 @@ def render_post(p, posts, cfg=CONFIG) -> str:
 
     tags = "".join(f'<a class="tag" href="/category/{esc(p["category"])}.html">#{esc(t)}</a>' for t in p["tags"])
 
+    # 쿠팡 파트너스는 대가성 문구를 글 맨 앞에도 두도록 안내합니다(제휴 글에만).
+    partner_note = ""
+    if p["disclaimer"].strip() == "affiliate" and (cfg.get("coupang_partners_id") or "").strip():
+        partner_note = (f'\n<aside class="disclosure">{esc(COUPANG_NOTICE)}</aside>\n')
+
     html_out = head_html(
         f"{p['title']} — {cfg['site_title']}",
         p["description"] or cfg["site_description"],
@@ -533,10 +639,11 @@ def render_post(p, posts, cfg=CONFIG) -> str:
       <p class="article-meta"><time datetime="{esc(p['date'])}">{esc(fmt_date(p['date']))}</time><span class="dot">·</span>{p['minutes']}분 읽기</p>
       {f'<p class="article-desc">{esc(p["description"])}</p>' if p['description'] else ''}
     </header>
+{partner_note}{ad_block('article_top', cfg)}
     <div class="prose">
       {p['html']}
     </div>
-{disc}{ad_block('article', cfg)}
+{disc}{ad_block('article_bottom', cfg)}
     {f'<div class="article-tags">{tags}</div>' if tags else ''}
     {nav_html}
     <p class="back"><a href="/">← 글 목록으로</a></p>
@@ -575,6 +682,10 @@ def render_category(cat_slug, posts, cfg=CONFIG) -> str:
 
 def render_about(posts, cfg=CONFIG) -> str:
     updated = posts[0]["date"] if posts else dt.date.today().isoformat()
+    coupang_about = (
+        f'<p>{esc(COUPANG_NOTICE)}</p>'
+        if (cfg.get("coupang_partners_id") or "").strip() else ""
+    )
     body = f"""
   <article class="article">
     <header class="article-head">
@@ -593,6 +704,7 @@ def render_about(posts, cfg=CONFIG) -> str:
       <p>모든 코인 관련 글은 정보 제공 목적이며 투자 자문이나 매수·매도 권유가 아닙니다. 가상자산 투자는 원금 손실 위험이 있고, 투자 판단과 책임은 투자자 본인에게 있습니다.</p>
       <h2 id="affiliate">제휴(어필리에이트) 고지</h2>
       <p>{esc(cfg['affiliate_notice'])}</p>
+      {coupang_about}
       <h2>문의</h2>
       <p>글 내용에 대한 정정 요청은 <a href="{esc(cfg['github_url'])}" rel="noopener">GitHub</a> 저장소의 이슈로 남겨 주세요.</p>
       <h2>운영</h2>
@@ -705,7 +817,14 @@ def build(clean: bool = False, cfg=CONFIG) -> int:
     (ROOT / "sitemap.xml").write_text(render_sitemap(posts, cfg), encoding="utf-8")
     (ROOT / "feed.xml").write_text(render_feed(posts, cfg), encoding="utf-8")
     (ROOT / "robots.txt").write_text(ROBOTS.format(base=cfg["base_url"]), encoding="utf-8")
-    if not (ROOT / "ads.txt").exists():
+    client_id = cfg.get("adsense_client", "").strip()
+    if client_id:
+        # ca-pub-0000... → pub-0000... (ads.txt 형식)
+        pub = client_id[3:] if client_id.lower().startswith("ca-") else client_id
+        (ROOT / "ads.txt").write_text(
+            f"google.com, {pub}, DIRECT, f08c47fec0942fa0\n", encoding="utf-8"
+        )
+    elif not (ROOT / "ads.txt").exists():
         (ROOT / "ads.txt").write_text(ADS_TXT, encoding="utf-8")
     (ROOT / ".nojekyll").write_text("", encoding="utf-8")
 
@@ -713,8 +832,16 @@ def build(clean: bool = False, cfg=CONFIG) -> int:
     for p in posts:
         print(f"  · posts/{p['slug']}.html  [{CATEGORIES[p['category']][0]}] {p['title']}")
     print(f"  · index.html, about.html, 404.html, category/*.html, sitemap.xml, feed.xml")
-    if not cfg["adsense_client"].strip():
-        print("  · AdSense: 미설정(광고 마크업 없음) — scripts/build.py 상단 ADSENSE_CLIENT 를 채우세요")
+    client_id = cfg.get("adsense_client", "").strip()
+    slots = [k for k in ("article_top", "article_bottom", "index")
+             if cfg.get(f"ad_slot_{k}", "").strip()]
+    print("  · 수익화: AdSense " + (f"{client_id} / 광고 자리 " + (", ".join(slots) if slots else "없음(슬롯 비어 있음)")
+                                   if client_id else "미설정(광고 마크업 없음) — scripts/monetize.json"))
+    print("  · 제휴: 쿠팡 파트너스 " + ("설정(푸터 표준 고지 표시)" if cfg.get("coupang_partners_id", "").strip()
+                                     else "미설정 / 링크 " + (f"{len(cfg.get('affiliate_links') or {})}개 등록" if cfg.get("affiliate_links") else "없음")))
+    if UNRESOLVED_AFFILIATE:
+        print("  ! 등록되지 않은 제휴 링크 이름: " + ", ".join(sorted(UNRESOLVED_AFFILIATE))
+              + " — scripts/monetize.json 의 affiliate_links 에 주소를 넣으세요", file=sys.stderr)
     return 0
 
 

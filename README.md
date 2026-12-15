@@ -16,7 +16,7 @@
 ├── category/{coin,review,etc}.html   # 자동 생성 (카테고리 목록)
 ├── posts/<slug>.html     # 자동 생성 (글 본문)
 ├── sitemap.xml, feed.xml, robots.txt # 자동 생성
-├── ads.txt               # AdSense 인증 파일(승인 후 한 줄 추가)
+├── ads.txt               # AdSense 인증 파일(adsense_client 를 채우면 자동 생성)
 ├── .nojekyll             # GitHub Pages 가 파일을 그대로 서빙하도록
 ├── assets/
 │   ├── style.css         # 디자인 전체 (색은 :root 변수)
@@ -24,7 +24,8 @@
 │   └── favicon.svg
 ├── content/posts/*.md    # ← 글 원본. 여기에만 쓰면 됩니다
 └── scripts/
-    ├── build.py          # 빌드 + 수익화 설정
+    ├── monetize.json     # ← 광고·제휴 설정 (이 한 파일만 고침)
+    ├── build.py          # 빌드
     └── publish.sh        # 커밋 → 푸시 → Pages 활성화 → 200 확인
 ```
 
@@ -54,16 +55,27 @@ python3 scripts/build.py            # posts/*.html + 목록 + sitemap + RSS 갱�
 
 ## 수익화 설정 (승인 후 3분)
 
-1. **Google AdSense** — https://adsense.google.com 에서 사이트(`song2231123.github.io`)를 추가하고 심사 요청.
-   승인되면:
-   - `scripts/build.py` 의 `CONFIG` 에서 `adsense_client` 에 `ca-pub-...` 값을 넣습니다.
-   - AdSense 에서 광고 단위를 만들어 `ad_slot_article`, `ad_slot_index` 에 숫자를 넣습니다.
-   - `ads.txt` 의 주석을 풀고 `google.com, pub-..., DIRECT, f08c47fec0942fa0` 한 줄을 넣습니다.
-   - `python3 scripts/build.py && ./scripts/publish.sh`
-2. **제휴 링크** — 글 안에 링크를 넣으면 하단의 제휴 고지가 자동으로 모든 페이지에 표시됩니다
-   (`CONFIG["affiliate_notice"]`, 소개 페이지 `#affiliate`). 쿠팡파트너스·네이버 등 어떤 프로그램이든 동일합니다.
-3. **검색 등록** — Google Search Console / 네이버 서치어드바이저에 `sitemap.xml` 을 제출하면 됩니다.
-   이미 `robots.txt` 가 사이트맵을 가리키고 있습니다.
+설정은 **`scripts/monetize.json` 한 파일**에 모여 있습니다. 값을 비우면 광고·제휴 마크업이 한 줄도 출력되지 않습니다.
+
+| 키 | 넣는 값 | 채우면 일어나는 일 |
+|---|---|---|
+| `adsense_client` | `ca-pub-...` | 모든 페이지 head 에 애드센스 스크립트 + `meta` · `ads.txt` 한 줄 자동 생성 |
+| `ad_slot_article_top` | 광고 단위 숫자 | 글 본문 **위** 광고 |
+| `ad_slot_article_bottom` | 광고 단위 숫자 | 글 본문 **아래** 광고 |
+| `ad_slot_index` | 광고 단위 숫자 | 홈 글 목록 위 광고 |
+| `coupang_partners_id` | `AF...` | 모든 페이지 푸터 + 제휴 글 맨 앞에 쿠팡 파트너스 대가성 문구 |
+| `affiliate_links` | `{"핸들커버": "https://link.coupang.com/a/..."}` | 글에서 `[문구](aff:핸들커버)` 로 링크 (없는 이름이면 링크 없이 문구만 + 빌드 경고) |
+
+고친 뒤: `python3 scripts/build.py && ./scripts/publish.sh`
+
+- 쿠팡·네이버쇼핑 등 제휴 도메인 링크에는 `rel="sponsored nofollow noopener"` 가 자동으로 붙습니다.
+- 광고·제휴 고지는 푸터에 항상 나가고, 문구는 `build.py` 의 `CONFIG["ads_notice"]` / `CONFIG["affiliate_notice"]` 에서 바꿉니다.
+- 승인 전에 광고 자리 모양을 보고 싶으면 `show_ad_placeholders: true`(회색 박스, 실제 광고는 안 나감).
+
+### 검색 등록
+
+Google Search Console / 네이버 서치어드바이저에 `sitemap.xml` 을 제출하면 됩니다.
+이미 `robots.txt` 가 사이트맵을 가리키고 있습니다.
 
 ## 원칙
 

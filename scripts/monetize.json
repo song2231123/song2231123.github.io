@@ -1,0 +1,15 @@
+{
+  "_설명": "수익화 설정은 이 파일 한 곳만 고치면 됩니다. 값을 비워 두면 광고·제휴 마크업이 전혀 출력되지 않습니다(빈 자리도 남기지 않음). 고친 뒤 python3 scripts/build.py && ./scripts/publish.sh",
+  "_adsense_client": "애드센스 승인 후 발급되는 게시자 ID. 예: ca-pub-1234567890123456",
+  "adsense_client": "",
+  "_ad_slot_article_top": "글 본문 위 광고 단위의 data-ad-slot 숫자",
+  "ad_slot_article_top": "",
+  "_ad_slot_article_bottom": "글 본문 아래 광고 단위의 data-ad-slot 숫자",
+  "ad_slot_article_bottom": "",
+  "_ad_slot_index": "홈 글 목록 위 광고 단위의 data-ad-slot 숫자",
+  "ad_slot_index": "",
+  "_coupang_partners_id": "쿠팡 파트너스 아이디(AF...). 넣으면 모든 페이지 푸터에 쿠팡 파트너스 표준 고지가 자동으로 붙습니다.",
+  "coupang_partners_id": "",
+  "_affiliate_links": "쿠팡 파트너스 대시보드에서 만든 링크를 이름표로 등록. 글에서는 [링크 문구](aff:이름) 로 씁니다. 예: {\"핸들커버\": \"https://link.coupang.com/a/abcdEF\"}",
+  "affiliate_links": {}
+}
