@@ -11,5 +11,11 @@
   "_coupang_partners_id": "쿠팡 파트너스 아이디(AF...). 넣으면 모든 페이지 푸터에 쿠팡 파트너스 표준 고지가 자동으로 붙습니다.",
   "coupang_partners_id": "AF4369371",
   "_affiliate_links": "쿠팡 파트너스 대시보드에서 만든 링크를 이름표로 등록. 글에서는 [링크 문구](aff:이름) 로 씁니다. 예: {\"핸들커버\": \"https://link.coupang.com/a/abcdEF\"}",
-  "affiliate_links": {}
+  "affiliate_links": {
+    "핸들커버": "https://link.coupang.com/a/jCHcab5i0a",
+    "펀칭기": "https://link.coupang.com/a/jCHrGoQ39o",
+    "배너물통": "https://link.coupang.com/a/jCHwq6Bp5U",
+    "다이어리": "https://link.coupang.com/a/jCHBHEjOSa",
+    "데스크매트": "https://link.coupang.com/a/jCHEVcepWe"
+  }
 }
